@@ -44,8 +44,8 @@ function csrf_check(): void
     $t = $_POST['csrf'] ?? '';
     $expected = $_SESSION['csrf'] ?? null;
     if (!is_string($expected) || $expected === '' || !is_string($t) || !hash_equals($expected, $t)) {
-        http_response_code(419);
-        exit('419: недійсний або відсутній CSRF-токен');
+        http_response_code(403);
+        exit('403: недійсний або відсутній CSRF-токен');
     }
 }
 
