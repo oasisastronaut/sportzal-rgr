@@ -9,12 +9,7 @@ CREATE TABLE web_accounts (
     id_trainer INT NULL UNIQUE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_account_client FOREIGN KEY (id_client) REFERENCES clients(id_client) ON DELETE CASCADE,
-    CONSTRAINT fk_account_trainer FOREIGN KEY (id_trainer) REFERENCES trainers(id_trainer) ON DELETE CASCADE,
-    CONSTRAINT chk_account_role CHECK (
-        (role = 'admin' AND id_client IS NULL AND id_trainer IS NULL) OR
-        (role = 'client' AND id_client IS NOT NULL AND id_trainer IS NULL) OR
-        (role = 'trainer' AND id_client IS NULL AND id_trainer IS NOT NULL)
-    )
+    CONSTRAINT fk_account_trainer FOREIGN KEY (id_trainer) REFERENCES trainers(id_trainer) ON DELETE CASCADE
 );
 -- Локальні демонстраційні облікові записи; паролі збережено як bcrypt.
 INSERT INTO web_accounts (login, password_hash, role, id_client, id_trainer) VALUES

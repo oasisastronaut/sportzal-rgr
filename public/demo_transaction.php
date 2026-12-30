@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../src/bootstrap.php';
+require_role('admin');
 
 // Таблиці, пов'язані з клієнтом: [таблиця, поле, підпис]
 $tables = [
@@ -21,10 +22,12 @@ function related_counts(PDO $pdo, array $tables, int $id): array
     return $res;
 }
 
-$result = null;
+$result = $_SESSION['transaction_demo'] ?? null;
+unset($_SESSION['transaction_demo']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $id = (int)($_POST['id_client'] ?? 0);
+    $id = positive_id($_POST['id_client'] ?? null);
+    if (!$id) { http_response_code(400); exit('Некоректний клієнт'); }
     $pdo = db();
     $before = related_counts($pdo, $tables, $id);
     $inside = null;
@@ -41,10 +44,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        $error = $ex->getMessage();
+        if ($ex instanceof RuntimeException && !($ex instanceof PDOException)) {
+            $error = 'Імітація збою після видалення всіх пов’язаних записів';
+        } else {
+            error_log($ex->getMessage());
+            $error = 'Помилка бази даних';
+        }
     }
     $after = related_counts($pdo, $tables, $id);
-    $result = compact('before', 'inside', 'after', 'error');
+    $_SESSION['transaction_demo'] = compact('before', 'inside', 'after', 'error');
+    redirect('/demo_transaction.php');
 }
 
 $clients = db()->query("SELECT id_client, CONCAT(last_name, ' ', first_name) AS name FROM clients ORDER BY last_name")->fetchAll();

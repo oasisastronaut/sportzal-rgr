@@ -84,7 +84,9 @@ function validate(array $e, array &$d): array
             case 'text':
             case 'textarea':
             case 'email':
-                if (mb_strlen($v) > ($f['max'] ?? 255)) {
+                if (!mb_check_encoding($v, 'UTF-8') || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', $v)) {
+                    $err[$n] = 'Некоректні символи';
+                } elseif (mb_strlen($v) > ($f['max'] ?? 255)) {
                     $err[$n] = "Поле «{$label}»: максимум " . ($f['max'] ?? 255) . ' символів';
                 } elseif ($t === 'email' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {
                     $err[$n] = 'Некоректний формат email';
@@ -117,7 +119,7 @@ function validate(array $e, array &$d): array
                 break;
             case 'datetime':
                 $dt = DateTime::createFromFormat('Y-m-d H:i', $v) ?: DateTime::createFromFormat('Y-m-d H:i:s', $v);
-                if (!$dt) {
+                if (!$dt || !in_array($v, [$dt->format('Y-m-d H:i'), $dt->format('Y-m-d H:i:s')], true)) {
                     $err[$n] = "Поле «{$label}»: некоректні дата й час";
                 } else {
                     $d[$n] = $dt->format('Y-m-d H:i:s');
@@ -236,10 +238,15 @@ function render_form(array $e, array $vals, array $errors, string $submit): void
 
 function crud_index(string $key): void
 {
+    require_role('admin');
     $e = entity($key);
     $L = $e['list'];
     $q = isset($_GET['q']) && is_string($_GET['q']) ? trim($_GET['q']) : '';
-    $page = max(1, (int)($_GET['page'] ?? 1));
+    $page = max(1, positive_id($_GET['page'] ?? 1));
+    if (!mb_check_encoding($q, 'UTF-8') || mb_strlen($q) > 100) {
+        flash('err', 'Пошуковий запит має містити не більше 100 символів');
+        redirect('/' . $key . '/');
+    }
     $per = 10;
 
     $where = '';
@@ -271,7 +278,7 @@ function crud_index(string $key): void
 
     page_header($e['title']);
     echo '<div class="toolbar"><a class="btn" href="/' . h($key) . '/create.php">+ Додати</a>';
-    echo '<form method="get" class="search"><input type="text" name="q" value="' . h($q) . '" placeholder="Пошук…">';
+    echo '<form method="get" class="search"><input type="text" name="q" value="' . h($q) . '" placeholder="Пошук…" maxlength="100">';
     echo '<button type="submit">Знайти</button>';
     if ($q !== '') {
         echo ' <a class="btn secondary" href="/' . h($key) . '/">Скинути</a>';
@@ -296,7 +303,7 @@ function crud_index(string $key): void
                 }
             }
             echo '<td class="actions"><a href="/' . h($key) . '/edit.php?id=' . (int)$r['id'] . '">Змінити</a> ';
-            echo '<form method="post" action="/' . h($key) . '/delete.php" onsubmit="return confirm(\'Видалити запис?\');">';
+            echo '<form method="post" action="/' . h($key) . '/delete.php" data-confirm="Видалити запис?">';
             echo csrf_field() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '">';
             echo '<button type="submit" class="danger">Видалити</button></form></td></tr>';
         }
@@ -317,6 +324,7 @@ function crud_index(string $key): void
 
 function crud_create(string $key): void
 {
+    require_role('admin');
     $e = entity($key);
     $vals = default_values($e);
     $errors = [];
@@ -343,6 +351,7 @@ function crud_create(string $key): void
 
 function crud_edit(string $key): void
 {
+    require_role('admin');
     $e = entity($key);
     $id = (isset($_GET['id']) && is_string($_GET['id']) && ctype_digit($_GET['id'])) ? (int)$_GET['id'] : 0;
 
@@ -383,6 +392,7 @@ function crud_edit(string $key): void
 
 function crud_delete(string $key): void
 {
+    require_role('admin');
     $e = entity($key);
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
@@ -390,7 +400,8 @@ function crud_delete(string $key): void
         exit('405: видалення дозволене лише методом POST');
     }
     csrf_check();
-    $id = (int)($_POST['id'] ?? 0);
+    $id = positive_id($_POST['id'] ?? null);
+    if (!$id) { http_response_code(400); exit('Некоректний ідентифікатор'); }
     $pdo = db();
     try {
         $pdo->beginTransaction();

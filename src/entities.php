@@ -212,10 +212,10 @@ return [
                 'options' => ['оплачено', 'очікує', 'повернено']],
         ],
         'list' => [
-            'select' => "p.id_payment AS id, CONCAT(c.last_name, ' ', c.first_name) AS `Клієнт`, IFNULL(CONCAT('№', p.id_membership), '—') AS `Абонемент`, p.amount AS `Сума`, p.payment_date AS `Дата`, p.payment_method AS `Спосіб`, p.status AS `Статус`",
-            'from' => 'payments p JOIN clients c ON c.id_client = p.id_client',
+            'select' => "p.id_payment AS id, CONCAT(c.last_name, ' ', c.first_name) AS `Клієнт`, IFNULL(CONCAT(mt.name, ' / ', m.start_date, ' – ', m.end_date), '—') AS `Абонемент`, p.amount AS `Сума`, p.payment_date AS `Дата`, p.payment_method AS `Спосіб`, p.status AS `Статус`",
+            'from' => 'payments p JOIN clients c ON c.id_client = p.id_client LEFT JOIN memberships m ON m.id_membership = p.id_membership LEFT JOIN membership_types mt ON mt.id_type = m.id_type',
             'order' => 'p.payment_date DESC',
-            'search' => ['c.last_name', 'c.first_name', 'p.payment_method', 'p.status'],
+            'search' => ['c.last_name', 'c.first_name', 'mt.name', 'p.payment_method', 'p.status'],
         ],
         'validate' => function (array $d): array {
             $e = [];
