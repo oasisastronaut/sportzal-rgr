@@ -30,21 +30,6 @@ docker compose ps
 
 ## **Схема БД**
 
-```mermaid
-erDiagram
-    CLIENTS || MEMBERSHIPS : має
-    MEMBERSHIP\\\_TYPES || MEMBERSHIPS : визначає
-    TRAINERS || CLASSES : проводить
-    HALLS  CLASSES : містить
-    CLIENTS  ENROLLMENTS : записується
-    CLASSES  ENROLLMENTS : має
-    CLIENTS  VISITS : здійснює
-    CLASSES VISITS : повязане
-    CLIENTS PAYMENTS : здійснює
-    MEMBERSHIPS PAYMENTS : оплачується
-    CLIENTS  WEB\\\_ACCOUNTS : обліковка
-    TRAINERS WEB\\\_ACCOUNTS : обліковка
-```
 
 Таблиці: clients, trainers, halls, membership\_types, memberships, classes, enrollments, visits, payments; web\_accounts — облікові записи. Схема: db/init/01\_schema.sql, db/init/04\_accounts.sql. Дані з ЛР № 2–3: db/init/02\_data.sql, db/init/03\_data.sql.
 
