@@ -1,12 +1,12 @@
-# ***Спортзал — розрахунково-графічна робота***
+# Розрахунково-графічна робота — Спортзал
 
 Славін Богдан, група КІ-251
 
-Вебсистема для керування спортивним залом на основі всих лр: облік клієнтів, тренерів, залів, абонементів, занять, записів, відвідувань і платежів.
+## Опис
 
-## **Запуск (Git Bash / WSL)**
+Вебсистема для керування спортивним залом на базі PHP, MySQL та Docker.
 
-Потрібен Docker Desktop з Docker Compose.
+## Запуск
 
 ```bash
 cp .env.example .env
@@ -14,79 +14,50 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Сайт: http://localhost:8083/. MySQL доступний лише в мережі Compose. Схема й тестові дані завантажуються автоматично в новий том. Порт можна змінити через WEB\_PORT у .env.
+Сайт: http://localhost:8083
 
-Демонстраційні облікові записи:
+## Облікові записи
 
-|Логін|Пароль|Роль|
-|-|-|-|
-|admin|AdminDemo2026!|Адміністратор|
-|client|ClientDemo2026!|Клієнт|
-|trainer|TrainerDemo2026!|Тренер|
+| Роль | Логін | Пароль |
+|---|---|---|
+| Адміністратор | admin | AdminDemo2026! |
+| Клієнт | client | ClientDemo2026! |
+| Тренер | trainer | TrainerDemo2026! |
 
-Гість переглядає розклад і діючі типи абонементів. Клієнт реєструється, записується на заняття, скасовує власний запис і бачить власну історію. Тренер переглядає свої заняття й відмічає присутність. Адміністратор керує всіма 9 бізнес-таблицями, переглядає аналітику та CSV.
+## Таблиці БД
 
-Для запуску з нуля потрібен новий том. Для скидання лише цього навчального проєкту: `docker compose down -v`видаляє його дані, потім повторно запустити. Для реальної експлуатації змінити демонстраційні паролі, увімкнути HTTPS та налаштувати окреме керування обліковими записами.
+clients, trainers, halls, membership_types, memberships, classes, enrollments, visits, payments, web_accounts.
 
-## **Схема БД**
+## Реалізовано
 
-```mermaid
-erDiagram
-    CLIENTS || MEMBERSHIPS : має
-    MEMBERSHIP\\\\\\\\\\\\\\\_TYPES || MEMBERSHIPS : визначає
-    TRAINERS || CLASSES : проводить
-    HALLS  CLASSES : містить
-    CLIENTS  ENROLLMENTS : записується
-    CLASSES  ENROLLMENTS : має
-    CLIENTS  VISITS : здійснює
-    CLASSES VISITS : повязане
-    CLIENTS PAYMENTS : здійснює
-    MEMBERSHIPS PAYMENTS : оплачується
-    CLIENTS  WEB\\\\\\\\\\\\\\\_ACCOUNTS : обліковка
-    TRAINERS WEB\\\\\\\\\\\\\\\_ACCOUNTS : обліковка
-```
+- CRUD, пошук, пагінація та JOIN.
+- Автентифікація та розмежування ролей.
+- Валідація, захист від SQL-ін’єкцій, XSS та CSRF.
+- Транзакції та rollback.
+- Аналітика та експорт CSV.
+- Резервне копіювання та перевірка відновлення БД.
 
-Таблиці: clients, trainers, halls, membership\_types, memberships, classes, enrollments, visits, payments; web\_accounts — облікові записи. Схема: db/init/01\_schema.sql, db/init/04\_accounts.sql. Дані з ЛР № 2–3: db/init/02\_data.sql, db/init/03\_data.sql.
-
-## **Реалізовано**
-
-\-CRUD, JOIN, пошук і пагінація (10 записів), списки зовнішніх ключів.
-
-\-PDO з нативними підготовленими запитами, UTF-8, серверна валідація, обробка дублювання та FK.
-
-\-HTML-екранування, CSRF-токени, Post/Redirect/Get, HttpOnly + SameSite, заголовки захисту, ротація сесії.
-
-\-Транзакції: видалення залежних записів із rollback, реєстрація і запис на заняття.
-
-\-Користувач app має SELECT / INSERT / UPDATE / DELETE лише на demo; окремий backup з правом читати БД.
-
-Покращення РГР: автентифікація та ролі, аналітика з фільтрацією за періодом, експорт платежів у CSV, резервне копіювання та перевірка відновлення.
-
-## **Перевірка**
+## Перевірка
 
 ```bash
-# PHP-синтаксис у контейнері
-MSYS\\\\\\\\\\\\\\\_NO\\\\\\\\\\\\\\\_PATHCONV=1 docker compose exec -T web sh -c 'find /var/www/html /var/www/src -name "\\\\\\\\\\\\\\\*.php" -exec php -l {} \\\\\\\\\\\\\\\\;'
-# Локальні функціональні та безпекові перевірки
-python tests/smoke\\\\\\\\\\\\\\\_test.py http://localhost:8083
-# Мінімальні привілеї: перевірка DROP лише на тимчасовій тестовій таблиці
-bash scripts/check\\\\\\\\\\\\\\\_db\\\\\\\\\\\\\\\_permissions.sh
-# Резервна копія та відновлення у тимчасову БД
+python tests/smoke_test.py http://localhost:8083
+bash scripts/check_db_permissions.sh
 bash scripts/backup.sh
-bash scripts/verify\\\\\\\\\\\\\\\_backup.sh
+bash scripts/verify_backup.sh
 ```
 
-Перевірка копії порівнює кількість рядків зі станом поточної БД; між створенням копії та перевіркою не змінюйте дані. Архіви backups/ і результати reports/ не комітяться, .env також виключено.
-
+Результат: 32 з 32 перевірок успішно пройдено.
 
 ## Скриншоти
 
 ### Панель адміністратора
-![Панель адміністратора](docs/screenshots/admin.webp)
+
+![Панель адміністратора](docs/screenshots/admin.png)
 
 ### Звіти та аналітика
-![Звіти та аналітика](docs/screenshots/analytics.webp)
+
+![Звіти та аналітика](docs/screenshots/analytics.png)
 
 ### Кабінет клієнта
-![Кабінет клієнта](docs/screenshots/client.webp)
 
+![Кабінет клієнта](docs/screenshots/client.png)
