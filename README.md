@@ -30,6 +30,21 @@ docker compose ps
 
 ## **Схема БД**
 
+```mermaid
+erDiagram
+    CLIENTS || MEMBERSHIPS : має
+    MEMBERSHIP\\\\\\\\\\\\\\\_TYPES || MEMBERSHIPS : визначає
+    TRAINERS || CLASSES : проводить
+    HALLS  CLASSES : містить
+    CLIENTS  ENROLLMENTS : записується
+    CLASSES  ENROLLMENTS : має
+    CLIENTS  VISITS : здійснює
+    CLASSES VISITS : повязане
+    CLIENTS PAYMENTS : здійснює
+    MEMBERSHIPS PAYMENTS : оплачується
+    CLIENTS  WEB\\\\\\\\\\\\\\\_ACCOUNTS : обліковка
+    TRAINERS WEB\\\\\\\\\\\\\\\_ACCOUNTS : обліковка
+```
 
 Таблиці: clients, trainers, halls, membership\_types, memberships, classes, enrollments, visits, payments; web\_accounts — облікові записи. Схема: db/init/01\_schema.sql, db/init/04\_accounts.sql. Дані з ЛР № 2–3: db/init/02\_data.sql, db/init/03\_data.sql.
 
@@ -51,17 +66,39 @@ docker compose ps
 
 ```bash
 # PHP-синтаксис у контейнері
-MSYS\\\_NO\\\_PATHCONV=1 docker compose exec -T web sh -c 'find /var/www/html /var/www/src -name "\\\*.php" -exec php -l {} \\\\;'
+MSYS\\\\\\\\\\\\\\\_NO\\\\\\\\\\\\\\\_PATHCONV=1 docker compose exec -T web sh -c 'find /var/www/html /var/www/src -name "\\\\\\\\\\\\\\\*.php" -exec php -l {} \\\\\\\\\\\\\\\\;'
 # Локальні функціональні та безпекові перевірки
-python tests/smoke\\\_test.py http://localhost:8083
+python tests/smoke\\\\\\\\\\\\\\\_test.py http://localhost:8083
 # Мінімальні привілеї: перевірка DROP лише на тимчасовій тестовій таблиці
-bash scripts/check\\\_db\\\_permissions.sh
+bash scripts/check\\\\\\\\\\\\\\\_db\\\\\\\\\\\\\\\_permissions.sh
 # Резервна копія та відновлення у тимчасову БД
 bash scripts/backup.sh
-bash scripts/verify\\\_backup.sh
+bash scripts/verify\\\\\\\\\\\\\\\_backup.sh
 ```
 
 Перевірка копії порівнює кількість рядків зі станом поточної БД; між створенням копії та перевіркою не змінюйте дані. Архіви backups/ і результати reports/ не комітяться, .env також виключено.
 
-## 
+## **## Скриншоти**
+
+Панель адміністратора
+
+
+
+!\[Панель адміністратора](docs/screenshots/admin.webp)
+
+
+
+Звіти та аналітика
+
+
+
+!\[Звіти та аналітика](docs/screenshots/analytics.webp)
+
+
+
+Кабінет клієнта
+
+
+
+!\[Кабінет клієнта](docs/screenshots/client.webp)
 
