@@ -45,7 +45,7 @@ function set_login(int $id): void
 
 function signin(string $login, string $password): bool
 {
-    if (!preg_match('/^[A-Za-z0-9_]{3,40}$/D', $login) || strlen($password) > 72) return false;
+    if (!preg_match('/^[A-Za-z0-9_]{3,40}$/D', $login) || strlen($password) > 72 || strpos($password, "\0") !== false) return false;
     $st = db()->prepare("SELECT a.id_account, a.password_hash, a.role,
         c.status AS client_status, t.is_active AS trainer_active
         FROM web_accounts a LEFT JOIN clients c ON c.id_client=a.id_client

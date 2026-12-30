@@ -62,7 +62,7 @@ erDiagram
 
 ```bash
 # PHP-синтаксис у контейнері
-docker compose exec -T web sh -c 'find /var/www/html /var/www/src -name "*.php" -exec php -l {} \;'
+MSYS_NO_PATHCONV=1 docker compose exec -T web sh -c 'find /var/www/html /var/www/src -name "*.php" -exec php -l {} \;'
 # Локальні функціональні та безпекові перевірки (Python 3)
 python tests/smoke_test.py http://localhost:8083
 # Мінімальні привілеї: перевірка DROP лише на тимчасовій тестовій таблиці
