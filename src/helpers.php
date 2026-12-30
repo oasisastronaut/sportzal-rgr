@@ -42,7 +42,8 @@ function csrf_field(): string
 function csrf_check(): void
 {
     $t = $_POST['csrf'] ?? '';
-    if (!is_string($t) || !hash_equals($_SESSION['csrf'] ?? '', $t)) {
+    $expected = $_SESSION['csrf'] ?? null;
+    if (!is_string($expected) || $expected === '' || !is_string($t) || !hash_equals($expected, $t)) {
         http_response_code(419);
         exit('419: недійсний або відсутній CSRF-токен');
     }
@@ -56,4 +57,35 @@ function page_header(string $title): void
 function page_footer(): void
 {
     include __DIR__ . '/footer.php';
+}
+
+
+function positive_id($value): int
+{
+    return is_scalar($value) && ctype_digit((string)$value) && (int)$value > 0
+        ? (int)$value : 0;
+}
+
+function fetch_rows(string $sql, array $params = []): array
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+function render_table(array $rows): void
+{
+    if (!$rows) {
+        echo '<p class="empty">Записів не знайдено.</p>';
+        return;
+    }
+    echo '<div class="tablewrap"><table><thead><tr>';
+    foreach (array_keys($rows[0]) as $column) echo '<th>' . h($column) . '</th>';
+    echo '</tr></thead><tbody>';
+    foreach ($rows as $row) {
+        echo '<tr>';
+        foreach ($row as $value) echo '<td>' . ($value === null ? '—' : h($value)) . '</td>';
+        echo '</tr>';
+    }
+    echo '</tbody></table></div>';
 }
