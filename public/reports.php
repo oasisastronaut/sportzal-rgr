@@ -9,7 +9,7 @@ function valid_date($v): bool
 }
 $bounds = fetch_rows("SELECT MIN(DATE(payment_date)) AS first_date, MAX(DATE(payment_date)) AS last_date FROM payments")[0];
 $from = $_GET['from'] ?? ($bounds['first_date'] ?? date('Y-m-01'));
-$to = $_GET['to'] ?? date('Y-m-d');
+$to = $_GET['to'] ?? max(date('Y-m-d'), $bounds['last_date'] ?? date('Y-m-d'));
 if (!valid_date($from) || !valid_date($to) || $from > $to) {
     flash('err','Вкажіть коректний період: дата початку не пізніше завершення.');
     redirect('/reports.php');

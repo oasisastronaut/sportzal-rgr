@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/demo_transaction.php');
 }
 
-$clients = db()->query("SELECT id_client, CONCAT(last_name, ' ', first_name) AS name FROM clients ORDER BY last_name")->fetchAll();
+$clients = fetch_rows("SELECT id_client, CONCAT(last_name, ' ', first_name) AS name FROM clients ORDER BY last_name");
 
 page_header('Демонстрація транзакції (rollback)');
 echo '<p>Усі записи клієнта (відвідування, записи, платежі, абонементи й сам клієнт) видаляються в одній транзакції, '

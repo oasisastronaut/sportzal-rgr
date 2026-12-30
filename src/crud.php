@@ -208,7 +208,7 @@ function render_form(array $e, array $vals, array $errors, string $submit): void
             }
             echo '</select>';
         } elseif ($t === 'fk') {
-            $rows = db()->query("SELECT {$f['ref_id']} AS v, {$f['ref_label']} AS l FROM {$f['ref_from']} ORDER BY l")->fetchAll();
+            $rows = fetch_rows("SELECT {$f['ref_id']} AS v, {$f['ref_label']} AS l FROM {$f['ref_from']} ORDER BY l");
             echo '<select id="' . h($id) . '" name="' . h($n) . '">';
             echo '<option value="">— не вибрано —</option>';
             foreach ($rows as $r) {
